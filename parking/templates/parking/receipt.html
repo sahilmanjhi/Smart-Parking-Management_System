@@ -1,0 +1,88 @@
+{% extends 'parking/base.html' %}
+{% block title %}Receipt #{{ payment.receipt_number }} · Parkwise{% endblock %}
+{% block topbar_label %}Payment Receipt{% endblock %}
+{% block content %}
+  <div class="receipt-wrapper" id="printable-receipt">
+    <div class="receipt-header">
+      <div class="receipt-brand">PARKWISE SMART PARKING</div>
+      <div class="receipt-subtitle">Official Payment Receipt &amp; Tax Invoice</div>
+      <div class="receipt-badge">✓ PAYMENT COMPLETED</div>
+    </div>
+
+    <div class="receipt-body">
+      <div class="receipt-row">
+        <span style="color: var(--muted);">Receipt Number:</span>
+        <strong style="color: var(--navy);">{{ payment.receipt_number }}</strong>
+      </div>
+      <div class="receipt-row">
+        <span style="color: var(--muted);">Transaction Reference:</span>
+        <span>{{ payment.transaction_id }}</span>
+      </div>
+      <div class="receipt-row">
+        <span style="color: var(--muted);">Payment Date &amp; Time:</span>
+        <span>{{ payment.paid_at|date:'F j, Y · H:i:s' }}</span>
+      </div>
+      <div class="receipt-row">
+        <span style="color: var(--muted);">Payment Method:</span>
+        <span>{{ payment.get_payment_method_display }}</span>
+      </div>
+      {% if payment.payment_reference %}
+      <div class="receipt-row">
+        <span style="color: var(--muted);">Channel Reference:</span>
+        <span>{{ payment.payment_reference }}</span>
+      </div>
+      {% endif %}
+
+      <div style="margin: 16px 0 8px; padding-top: 10px; border-top: 1px solid var(--line);">
+        <small style="color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 1px;">Session Breakdown</small>
+      </div>
+
+      {% if payment.session %}
+      <div class="receipt-row">
+        <span style="color: var(--muted);">Vehicle Registration:</span>
+        <span class="plate">{{ payment.session.vehicle.plate_number }}</span>
+      </div>
+      <div class="receipt-row">
+        <span style="color: var(--muted);">Facility / Bay:</span>
+        <span>{{ payment.session.lot.name|default:"Main Lot" }} (Bay {{ payment.session.bay.bay_number|default:"—" }})</span>
+      </div>
+      <div class="receipt-row">
+        <span style="color: var(--muted);">Total Duration:</span>
+        <span>{{ payment.session.total_duration_minutes }} minutes</span>
+      </div>
+      {% elif payment.reservation %}
+      <div class="receipt-row">
+        <span style="color: var(--muted);">Reservation Code:</span>
+        <span>{{ payment.reservation.reservation_code }}</span>
+      </div>
+      <div class="receipt-row">
+        <span style="color: var(--muted);">Vehicle:</span>
+        <span class="plate">{{ payment.reservation.vehicle.plate_number }}</span>
+      </div>
+      {% endif %}
+
+      <div class="receipt-row receipt-total">
+        <span>Amount Paid (INR):</span>
+        <span style="color: #20a879;">₹{{ payment.amount|floatformat:2 }}</span>
+      </div>
+
+      <div style="text-align: center; margin-top: 20px; padding: 12px; background: var(--canvas); border-radius: 8px;">
+        <span style="letter-spacing: 5px; font-family: monospace; font-size: 16px; color: var(--navy); font-weight: 700;">
+          ||| | ||||| || |||||| | ||| ||
+        </span>
+        <div style="font-size: 9px; color: var(--muted); margin-top: 4px;">{{ payment.transaction_id }}</div>
+      </div>
+    </div>
+
+    <div class="receipt-footer">
+      <small style="color: var(--muted); display: block;">
+        Thank you for choosing Parkwise Smart Parking. Keep this receipt for your records.
+      </small>
+    </div>
+  </div>
+
+  <div class="receipt-actions">
+    <button class="button" onclick="window.print();">🖨 Print / Download PDF</button>
+    <a class="button button-outline" href="{% url 'customer_dashboard' %}">Return to Dashboard</a>
+  </div>
+{% endblock %}

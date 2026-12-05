@@ -1,0 +1,94 @@
+{% extends 'parking/base.html' %}
+{% block title %}Reservation Management · Parkwise{% endblock %}
+{% block topbar_label %}Reservations Management{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">BOOKINGS CONTROL</p>
+      <h1>Parking Reservations</h1>
+      <p class="panel-description">Manage all customer bay reservations, monitor active parking windows, and resolve conflicting bookings.</p>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <form method="get" style="display: flex; gap: 10px; width: 100%; flex-wrap: wrap;">
+      <input type="text" name="q" value="{{ query }}" placeholder="Search by Code, Plate, or User" style="flex: 1; min-width: 200px;">
+      <select name="status">
+        <option value="">All Statuses</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select name="lot">
+        <option value="">All Facilities</option>
+        {% for l in lots %}
+          <option value="{{ l.id }}" {% if lot_filter == l.id|stringformat:"s" %}selected{% endif %}>{{ l.name }}</option>
+        {% endfor %}
+      </select>
+      <button class="button button-small" type="submit">Filter</button>
+      {% if query or status_filter or lot_filter %}
+        <a class="button button-outline button-small" href="{% url 'reservations_admin_list' %}">Reset</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Customer</th>
+            <th>Vehicle</th>
+            <th>Facility</th>
+            <th>Bay</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Est. Fee</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reservations %}
+            <tr>
+              <td><strong>{{ r.reservation_code }}</strong></td>
+              <td>{{ r.user.username }}</td>
+              <td><span class="plate">{{ r.vehicle.plate_number }}</span></td>
+              <td>{{ r.lot.code }}</td>
+              <td><span class="badge badge-blue">Bay {{ r.bay.bay_number }}</span></td>
+              <td>{{ r.start_time|date:'M j · H:i' }}</td>
+              <td>{{ r.end_time|date:'M j · H:i' }}</td>
+              <td>₹{{ r.estimated_charge }}</td>
+              <td>
+                <span class="badge {% if r.status == 'CONFIRMED' %}badge-green{% elif r.status == 'ACTIVE' %}badge-blue{% elif r.status == 'CANCELLED' %}badge-red{% else %}badge-gray{% endif %}">
+                  <span class="badge-dot"></span>{{ r.get_status_display }}
+                </span>
+              </td>
+              <td>
+                {% if r.status in 'CONFIRMED,PENDING' %}
+                  <form method="post" action="{% url 'cancel_reservation_admin' r.id %}" onsubmit="return confirm('Cancel reservation {{ r.reservation_code }}?');">
+                    {% csrf_token %}
+                    <button class="button button-small button-outline" style="color: #bf4b44; border-color: #bf4b44;" type="submit">Cancel</button>
+                  </form>
+                {% else %}
+                  <span class="table-secondary">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="10">
+                <div class="empty-state">
+                  <span class="empty-icon" aria-hidden="true">📅</span>
+                  <strong>No reservations found</strong>
+                  <span>No reservations matching your filter parameters.</span>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,65 @@
+<div class="camera-widget">
+  <div class="camera-heading">
+    <span class="camera-icon" aria-hidden="true">◎</span>
+    <div><strong>Driver verification</strong><span>Camera access starts only when you enable it.</span></div>
+  </div>
+  <div class="camera-controls">
+    <button class="button button-outline camera-start" type="button">Enable camera</button>
+    <button class="button button-primary camera-capture" type="button" disabled>Capture face</button>
+  </div>
+  <video class="camera-preview" autoplay playsinline muted aria-label="Live camera preview"></video>
+  <p class="camera-status" role="status" aria-live="polite">Camera is off.</p>
+  <input class="camera-data" type="hidden" name="face_capture">
+</div>
+<script>
+  document.querySelectorAll(".camera-widget").forEach((widget) => {
+    const video = widget.querySelector(".camera-preview");
+    const startButton = widget.querySelector(".camera-start");
+    const captureButton = widget.querySelector(".camera-capture");
+    const captureInput = widget.querySelector(".camera-data");
+    const status = widget.querySelector(".camera-status");
+    let stream;
+
+    const stopCamera = () => {
+      if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+        stream = null;
+      }
+      video.srcObject = null;
+      captureButton.disabled = true;
+    };
+
+    startButton.addEventListener("click", async () => {
+      stopCamera();
+      captureInput.value = "";
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        status.textContent = "Camera access requires HTTPS or localhost and a supported browser.";
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        video.srcObject = stream;
+        captureButton.disabled = false;
+        status.textContent = "Center one face in the frame, then capture.";
+      } catch (error) {
+        status.textContent = "Could not access the camera. Allow camera permission and try again.";
+      }
+    });
+
+    captureButton.addEventListener("click", () => {
+      if (!video.videoWidth || !video.videoHeight) {
+        status.textContent = "The camera is not ready yet. Try again in a moment.";
+        return;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext("2d").drawImage(video, 0, 0);
+      captureInput.value = canvas.toDataURL("image/jpeg", 0.85);
+      stopCamera();
+      status.textContent = "Face captured. The image is processed locally and is not saved.";
+    });
+
+    window.addEventListener("pagehide", stopCamera, { once: true });
+  });
+</script>

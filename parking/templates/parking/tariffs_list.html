@@ -1,0 +1,117 @@
+{% extends 'parking/base.html' %}
+{% block title %}Tariffs &amp; Pricing Rules · Parkwise{% endblock %}
+{% block topbar_label %}Tariffs &amp; Pricing{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">BILLING &amp; CHARGES</p>
+      <h1>Tariffs &amp; Pricing Policies</h1>
+      <p class="panel-description">Configure hourly rates, base entry charges, free grace periods, maximum daily caps, and overstay penalty rates.</p>
+    </div>
+  </div>
+
+  <div class="form-layout">
+    <div class="form-card">
+      <h2 style="font-size: 16px; margin: 0 0 16px;">Add or Update Pricing Tariff</h2>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="{{ form.lot.id_for_label }}">Parking Facility *</label>
+          {{ form.lot }}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.vehicle_type.id_for_label }}">Vehicle Category *</label>
+          {{ form.vehicle_type }}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.name.id_for_label }}">Tariff Plan Name *</label>
+          {{ form.name }}
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-field">
+            <label for="{{ form.base_rate.id_for_label }}">Base Fee (₹) *</label>
+            {{ form.base_rate }}
+            <small class="field-hint">Initial entry charge</small>
+          </div>
+          <div class="form-field">
+            <label for="{{ form.hourly_rate.id_for_label }}">Hourly Rate (₹) *</label>
+            {{ form.hourly_rate }}
+            <small class="field-hint">Rate per billable hour</small>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-field">
+            <label for="{{ form.grace_period_minutes.id_for_label }}">Grace Period (Mins)</label>
+            {{ form.grace_period_minutes }}
+            <small class="field-hint">Free duration at entry</small>
+          </div>
+          <div class="form-field">
+            <label for="{{ form.max_daily_cap.id_for_label }}">Max 24h Daily Cap (₹)</label>
+            {{ form.max_daily_cap }}
+            <small class="field-hint">Maximum fee in 24 hours</small>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.overstay_penalty_per_hour.id_for_label }}">Overstay Penalty Rate (₹/hr)</label>
+          {{ form.overstay_penalty_per_hour }}
+          <small class="field-hint">Billed if reservation window is exceeded</small>
+        </div>
+
+        <div style="margin: 12px 0;">
+          <label style="display: flex; align-items: center; gap: 8px;">
+            {{ form.is_active }} Active Tariff Rule
+          </label>
+        </div>
+
+        <button class="button" type="submit" style="margin-top: 10px;">Save Tariff Rule</button>
+      </form>
+    </div>
+
+    <div class="form-aside">
+      <div class="panel">
+        <h3 style="font-size: 15px; margin: 0 0 14px;">Active Pricing Rate Cards</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Facility</th>
+                <th>Category</th>
+                <th>Hourly Rate</th>
+                <th>Grace</th>
+                <th>Max Cap</th>
+                <th>Penalty/hr</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for t in tariffs %}
+                <tr>
+                  <td><strong>{{ t.lot.name }}</strong></td>
+                  <td><span class="badge badge-blue" style="font-size: 9px;">{{ t.get_vehicle_type_display }}</span></td>
+                  <td><strong style="color: #20a879;">₹{{ t.hourly_rate }}</strong></td>
+                  <td>{{ t.grace_period_minutes }}m</td>
+                  <td>₹{{ t.max_daily_cap }}</td>
+                  <td><span style="color: #bf4b44; font-weight: 600;">₹{{ t.overstay_penalty_per_hour }}</span></td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="6">
+                    <div class="empty-state">
+                      <span class="empty-icon" aria-hidden="true">🏷</span>
+                      <strong>No custom tariffs set</strong>
+                      <span>The system will apply standard base pricing (₹30/hr) by default.</span>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

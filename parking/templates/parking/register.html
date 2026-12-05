@@ -1,0 +1,70 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Customer Account · Parkwise</title>
+  <link rel="stylesheet" href="{% static 'parking.css' %}?v=3">
+</head>
+<body style="background: var(--canvas);">
+  <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;">
+    <div style="width: 100%; max-width: 440px; background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 32px; box-shadow: 0 10px 30px rgba(17,29,53,.07);">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <a class="brand" href="/" style="justify-content: center; margin-bottom: 12px;">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span class="brand-copy" style="color: var(--navy);">Parkwise<small style="color: var(--muted);">SMART PARKING</small></span>
+        </a>
+        <h1 style="font-size: 20px; font-weight: 750; color: var(--navy); margin: 10px 0 4px;">Create Customer Account</h1>
+        <p style="font-size: 13px; color: var(--muted); margin: 0;">Sign up to reserve parking bays and track your sessions in real time.</p>
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="notice error" style="margin-bottom: 16px;">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="{{ form.username.id_for_label }}">Username *</label>
+          {{ form.username }}
+          {% if form.username.errors %}<div class="field-error">{{ form.username.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.email.id_for_label }}">Email Address *</label>
+          {{ form.email }}
+          {% if form.email.errors %}<div class="field-error">{{ form.email.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+          {{ form.full_name }}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.phone.id_for_label }}">Mobile Phone</label>
+          {{ form.phone }}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.password.id_for_label }}">Password *</label>
+          {{ form.password }}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.confirm_password.id_for_label }}">Confirm Password *</label>
+          {{ form.confirm_password }}
+          {% if form.confirm_password.errors %}<div class="field-error">{{ form.confirm_password.errors }}</div>{% endif %}
+        </div>
+
+        <button class="button" type="submit" style="width: 100%; margin-top: 14px; min-height: 42px;">Create My Account</button>
+      </form>
+
+      <div style="text-align: center; margin-top: 20px; font-size: 13px; color: var(--muted);">
+        Already have an account? <a href="/accounts/login/" class="text-link">Sign in here</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

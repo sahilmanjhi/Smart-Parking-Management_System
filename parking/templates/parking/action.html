@@ -1,0 +1,63 @@
+{% extends 'parking/base.html' %}
+{% block title %}Vehicle {{ action }} · Parkwise{% endblock %}
+{% block topbar_label %}Operations / Vehicle {{ action }}{% endblock %}
+{% block content %}
+  <div class="page-heading compact-heading">
+    <div>
+      <p class="eyebrow">PARKING OPERATIONS</p>
+      <h1>Vehicle {{ action }}</h1>
+      <p class="muted">{% if action == 'entry' %}Start a parking session for a registered vehicle.{% else %}Verify the driver and complete an active parking session.{% endif %}</p>
+    </div>
+    <a class="button button-outline" href="{% url 'dashboard' %}"><span aria-hidden="true">←</span> Back to overview</a>
+  </div>
+
+  <div class="action-layout">
+    <section class="form-card action-card">
+      <div class="action-card-top">
+        <span class="action-symbol{% if action == 'entry' %} action-symbol-entry{% else %} action-symbol-exit{% endif %}" aria-hidden="true">{% if action == 'entry' %}↘{% else %}↗{% endif %}</span>
+        <span class="step-label">{% if action == 'entry' %}ARRIVAL{% else %}DEPARTURE{% endif %}</span>
+      </div>
+      <h2>{% if action == 'entry' %}Start a parking session{% else %}Complete a parking session{% endif %}</h2>
+      <p class="form-intro">{% if action == 'entry' %}Enter the registration number exactly as it appears on the vehicle.{% else %}Enter the registration number and capture the driver's face for verification.{% endif %}</p>
+
+      <form method="post">
+        {% csrf_token %}
+        {% if action == 'entry' and lots %}
+          <label for="lot-select">Select Parking Facility</label>
+          <select id="lot-select" name="lot" style="width: 100%; padding: 10px 12px; margin-bottom: 14px; border-radius: 8px; border: 1px solid var(--line); font-size: 14px; background: var(--canvas);">
+            {% for l in lots %}
+              <option value="{{ l.id }}">{{ l.name }} ({{ l.available_bays_count }} of {{ l.bays.count }} bays available)</option>
+            {% endfor %}
+          </select>
+        {% endif %}
+        <label for="plate">Vehicle registration <span class="required-mark">*</span></label>
+        <div class="plate-input-wrap"><span aria-hidden="true">▤</span><input id="plate" name="plate" placeholder="e.g. MP07AB1234" required maxlength="15" autocomplete="off" autocapitalize="characters"></div>
+        <p class="field-hint">Spaces and hyphens are handled automatically.</p>
+        {% if action == 'exit' %}
+          {% include 'parking/camera_capture.html' %}
+          <div class="safety-note"><strong>Important</strong><p>Face matching is a prototype without liveness detection. Do not use it as the sole control for a physical gate.</p></div>
+        {% endif %}
+        <button class="button button-primary action-submit" type="submit">{% if action == 'entry' %}Record vehicle entry{% else %}Verify driver & record exit{% endif %}<span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+
+    <aside class="action-aside">
+      <div class="process-card">
+        <p class="eyebrow">HOW IT WORKS</p>
+        <h2>{% if action == 'entry' %}A smooth arrival{% else %}A verified departure{% endif %}</h2>
+        <ol class="process-list">
+          {% if action == 'entry' %}
+            <li><span>1</span><div><strong>Enter the plate</strong><p>Use a vehicle already in your registry.</p></div></li>
+            <li><span>2</span><div><strong>Start the session</strong><p>The arrival time is recorded automatically.</p></div></li>
+            <li><span>3</span><div><strong>Track it live</strong><p>See active sessions on your overview.</p></div></li>
+          {% else %}
+            <li><span>1</span><div><strong>Find the active session</strong><p>Enter the plate number for the vehicle leaving.</p></div></li>
+            <li><span>2</span><div><strong>Verify the driver</strong><p>Enable the camera and capture one face.</p></div></li>
+            <li><span>3</span><div><strong>Complete the session</strong><p>A match records the exit time.</p></div></li>
+          {% endif %}
+        </ol>
+      </div>
+      <div class="aside-help"><span class="help-bulb" aria-hidden="true">i</span><p>{% if action == 'entry' %}Vehicle not listed? <a href="{% url 'register_vehicle' %}">Register it first</a>.{% else %}This prototype does not detect presentation attacks or prove liveness.{% endif %}</p></div>
+    </aside>
+  </div>
+{% endblock %}

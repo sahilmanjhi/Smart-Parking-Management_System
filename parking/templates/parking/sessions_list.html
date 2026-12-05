@@ -1,0 +1,102 @@
+{% extends 'parking/base.html' %}
+{% block title %}Parking Sessions · Parkwise{% endblock %}
+{% block topbar_label %}Parking Sessions{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ACTIVITY MONITORING</p>
+      <h1>Parking Sessions</h1>
+      <p class="panel-description">Complete records of all vehicle check-ins, active durations, departures, and fee settlements.</p>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <a class="button" href="{% url 'entry' %}">+ Record Entry</a>
+      <form method="post" action="{% url 'export_sessions' %}">
+        {% csrf_token %}
+        <button class="button button-outline" type="submit">↓ Export Excel</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <form method="get" style="display: flex; gap: 10px; width: 100%; flex-wrap: wrap;">
+      <input type="text" name="q" value="{{ query }}" placeholder="Search by Plate or Bay Number" style="flex: 1; min-width: 200px;">
+      <select name="status">
+        <option value="">All Statuses</option>
+        <option value="IN" {% if status_filter == 'IN' %}selected{% endif %}>Inside (Active)</option>
+        <option value="OUT" {% if status_filter == 'OUT' %}selected{% endif %}>Exited (Completed)</option>
+        <option value="OVERSTAY" {% if status_filter == 'OVERSTAY' %}selected{% endif %}>Overstayed</option>
+      </select>
+      <select name="lot">
+        <option value="">All Facilities</option>
+        {% for l in lots %}
+          <option value="{{ l.id }}" {% if lot_filter == l.id|stringformat:"s" %}selected{% endif %}>{{ l.name }}</option>
+        {% endfor %}
+      </select>
+      <button class="button button-small" type="submit">Filter</button>
+      {% if query or status_filter or lot_filter %}
+        <a class="button button-outline button-small" href="{% url 'sessions_list' %}">Reset</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Vehicle</th>
+            <th>Type</th>
+            <th>Facility</th>
+            <th>Bay</th>
+            <th>Entry Type</th>
+            <th>Entry Time</th>
+            <th>Exit Time</th>
+            <th>Duration</th>
+            <th>Charges</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sessions %}
+            <tr>
+              <td>
+                <span class="plate">{{ s.vehicle.plate_number }}</span>
+                <span class="table-secondary">{{ s.vehicle.make_model|default:"Vehicle" }}</span>
+              </td>
+              <td><span class="badge badge-blue" style="font-size: 9px;">{{ s.vehicle.get_vehicle_type_display }}</span></td>
+              <td>{{ s.lot.name|default:"Main Lot" }}</td>
+              <td><span class="badge badge-purple">Bay {{ s.bay.bay_number|default:"—" }}</span></td>
+              <td>{{ s.get_entry_type_display }}</td>
+              <td>{{ s.entry_time|date:'M j · H:i' }}</td>
+              <td>{% if s.exit_time %}{{ s.exit_time|date:'M j · H:i' }}{% else %}<span class="table-secondary">—</span>{% endif %}</td>
+              <td>{% if s.total_duration_minutes %}{{ s.total_duration_minutes }}m{% else %}Active{% endif %}</td>
+              <td>
+                {% if s.total_charge > 0 %}
+                  <strong>₹{{ s.total_charge }}</strong>
+                  {% if s.is_paid %}<span class="badge badge-green" style="font-size: 8px;">Paid</span>{% else %}<span class="badge badge-amber" style="font-size: 8px;">Due</span>{% endif %}
+                {% else %}
+                  <span class="table-secondary">Free</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="badge {% if s.status == 'IN' %}badge-green{% elif s.status == 'OVERSTAY' %}badge-red{% else %}badge-gray{% endif %}">
+                  <span class="badge-dot"></span>{{ s.get_status_display }}
+                </span>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="10">
+                <div class="empty-state">
+                  <span class="empty-icon" aria-hidden="true">⏱</span>
+                  <strong>No parking sessions found</strong>
+                  <span>Record vehicle arrivals to see sessions here.</span>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

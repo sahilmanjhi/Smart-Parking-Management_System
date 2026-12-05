@@ -1,0 +1,90 @@
+{% extends 'parking/base.html' %}
+{% block title %}Payments &amp; Revenue · Parkwise{% endblock %}
+{% block topbar_label %}Payments &amp; Revenue{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">FINANCIAL AUDIT</p>
+      <h1>Payments &amp; Revenue Collection</h1>
+      <p class="panel-description">Permanent financial records for all parking fees, online payments, counter collections, and receipts.</p>
+    </div>
+  </div>
+
+  <section class="stats" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 24px;">
+    <article class="stat-card stat-card-active">
+      <span class="stat-label">Total Revenue Collected</span>
+      <strong>₹{{ total_revenue|floatformat:2 }}</strong>
+      <small>Lifetime collections</small>
+    </article>
+    {% for stat in method_stats %}
+      <article class="stat-card">
+        <span class="stat-label">{{ stat.payment_method }}</span>
+        <strong>₹{{ stat.total|floatformat:2 }}</strong>
+        <small>{{ stat.count }} transaction{{ stat.count|pluralize }}</small>
+      </article>
+    {% endfor %}
+  </section>
+
+  <div class="panel">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">TRANSACTIONS</p>
+        <h2>Recent Payments</h2>
+        <p class="panel-description">Every payment transaction with permanent receipt reference.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Receipt #</th>
+            <th>Transaction ID</th>
+            <th>User / Payer</th>
+            <th>Related Item</th>
+            <th>Method</th>
+            <th>Amount</th>
+            <th>Timestamp</th>
+            <th>Status</th>
+            <th>Receipt</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+            <tr>
+              <td><strong>{{ p.receipt_number }}</strong></td>
+              <td><code>{{ p.transaction_id }}</code></td>
+              <td>{{ p.user.username|default:"Walk-in Customer" }}</td>
+              <td>
+                {% if p.session %}
+                  Session: <span class="plate">{{ p.session.vehicle.plate_number }}</span>
+                {% elif p.reservation %}
+                  Reservation: {{ p.reservation.reservation_code }}
+                {% else %}
+                  General Settlement
+                {% endif %}
+              </td>
+              <td><span class="badge badge-blue">{{ p.get_payment_method_display }}</span></td>
+              <td><strong style="color: #20a879;">₹{{ p.amount }}</strong></td>
+              <td>{{ p.paid_at|date:'M j, Y · H:i' }}</td>
+              <td><span class="badge badge-green"><span class="badge-dot"></span>{{ p.get_status_display }}</span></td>
+              <td>
+                <a class="button button-small button-outline" href="{% url 'view_receipt' p.id %}">View Receipt</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="9">
+                <div class="empty-state">
+                  <span class="empty-icon" aria-hidden="true">💳</span>
+                  <strong>No payment transactions recorded</strong>
+                  <span>Completed checkouts and payment collections will appear here.</span>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111d35">
+  <title>{% block title %}Parkwise · Smart Parking Management System{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'parking.css' %}?v=3">
+  <style>
+    .sidebar { overflow-y: auto; scrollbar-width: thin; }
+    .side-nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav-section-label { margin: 18px 11px 6px; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="{% url 'dashboard' %}">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span class="brand-copy">Parkwise<small>SMART PARKING</small></span>
+      </a>
+
+      <p class="sidebar-label">Dashboards</p>
+      <nav class="side-nav">
+        <a class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>
+          <span class="nav-icon" aria-hidden="true">⌂</span><span>Admin Overview</span>
+        </a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'customer_dashboard' %} active{% endif %}" href="{% url 'customer_dashboard' %}"{% if request.resolver_match.url_name == 'customer_dashboard' %} aria-current="page"{% endif %}>
+          <span class="nav-icon" aria-hidden="true">👤</span><span>Customer Portal</span>
+        </a>
+
+        <p class="sidebar-label nav-section-label">Parking Facilities</p>
+        <a class="nav-link{% if request.resolver_match.url_name in 'lots_list,lot_detail' %} active{% endif %}" href="{% url 'lots_list' %}">
+          <span class="nav-icon" aria-hidden="true">🏢</span><span>Lots & Bay Map</span>
+        </a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'tariffs_list' %} active{% endif %}" href="{% url 'tariffs_list' %}">
+          <span class="nav-icon" aria-hidden="true">🏷</span><span>Tariffs & Pricing</span>
+        </a>
+
+        <p class="sidebar-label nav-section-label">Operations</p>
+        <a class="nav-link{% if request.resolver_match.url_name == 'entry' %} active{% endif %}" href="{% url 'entry' %}"{% if request.resolver_match.url_name == 'entry' %} aria-current="page"{% endif %}>
+          <span class="nav-icon" aria-hidden="true">↘</span><span>Vehicle entry</span>
+        </a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'exit' %} active{% endif %}" href="{% url 'exit' %}"{% if request.resolver_match.url_name == 'exit' %} aria-current="page"{% endif %}>
+          <span class="nav-icon" aria-hidden="true">↗</span><span>Vehicle exit</span>
+        </a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'sessions_list' %} active{% endif %}" href="{% url 'sessions_list' %}">
+          <span class="nav-icon" aria-hidden="true">⏱</span><span>Parking Sessions</span>
+        </a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'reservations_admin_list' %} active{% endif %}" href="{% url 'reservations_admin_list' %}">
+          <span class="nav-icon" aria-hidden="true">📅</span><span>Reservations</span>
+        </a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'violations_list' %} active{% endif %}" href="{% url 'violations_list' %}">
+          <span class="nav-icon" aria-hidden="true">⚠️</span><span>Violations</span>
+        </a>
+
+        <p class="sidebar-label nav-section-label">Billing & Audit</p>
+        <a class="nav-link{% if request.resolver_match.url_name == 'payments_list' %} active{% endif %}" href="{% url 'payments_list' %}">
+          <span class="nav-icon" aria-hidden="true">💳</span><span>Payments</span>
+        </a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'reports_view' %} active{% endif %}" href="{% url 'reports_view' %}">
+          <span class="nav-icon" aria-hidden="true">📊</span><span>Reports & Analytics</span>
+        </a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'audit_logs_list' %} active{% endif %}" href="{% url 'audit_logs_list' %}">
+          <span class="nav-icon" aria-hidden="true">📜</span><span>Audit Logs</span>
+        </a>
+
+        <p class="sidebar-label nav-section-label">Registry</p>
+        <a class="nav-link{% if request.resolver_match.url_name == 'register_vehicle' %} active{% endif %}" href="{% url 'register_vehicle' %}"{% if request.resolver_match.url_name == 'register_vehicle' %} aria-current="page"{% endif %}>
+          <span class="nav-icon" aria-hidden="true">▤</span><span>Add vehicle</span>
+        </a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'register_driver' %} active{% endif %}" href="{% url 'register_driver' %}"{% if request.resolver_match.url_name == 'register_driver' %} aria-current="page"{% endif %}>
+          <span class="nav-icon" aria-hidden="true">◎</span><span>Add driver</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom" style="margin-top: 24px;">
+        <a class="admin-link" href="/admin/"><span class="nav-icon" aria-hidden="true">⚙</span> Admin console</a>
+        <div class="sidebar-status"><span class="status-dot"></span> System Live</div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-context">
+          <span class="topbar-kicker">SMART PARKING SYSTEM</span>
+          <span class="topbar-caption">{% block topbar_label %}Overview{% endblock %}</span>
+        </div>
+        <div class="operator-menu">
+          <div class="operator-avatar" aria-hidden="true">{{ request.user.username|first|upper }}</div>
+          <div class="operator-details">
+            <span class="operator-name">{{ request.user.get_short_name|default:request.user.username }}</span>
+            <span class="operator-role">{% if request.user.is_superuser %}Superadmin{% elif request.user.is_staff %}Staff Operator{% else %}Active User{% endif %}</span>
+          </div>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="sign-out" type="submit">Sign out</button>
+          </form>
+        </div>
+      </header>
+
+      <main class="page" id="main-content">
+        {% for message in messages %}
+          <div class="notice {{ message.tags }}" role="status">{{ message }}</div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+        <footer class="app-footer">
+          <span>Parkwise Smart Parking Management System</span>
+          <span>Automated Operations &amp; Real-time Availability</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

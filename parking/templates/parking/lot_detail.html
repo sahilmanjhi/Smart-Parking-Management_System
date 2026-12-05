@@ -1,0 +1,127 @@
+{% extends 'parking/base.html' %}
+{% block title %}{{ lot.name }} · Interactive Bay Map · Parkwise{% endblock %}
+{% block topbar_label %}{{ lot.name }} · Bay Map{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">FACILITY CONTROL</p>
+      <h1>{{ lot.name }} ({{ lot.code }})</h1>
+      <p class="panel-description">{{ lot.address }} · Operating Hours: {% if lot.is_24_7 %}24/7 Open{% else %}{{ lot.open_time }} to {{ lot.close_time }}{% endif %}</p>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <a class="button button-outline" href="{% url 'lots_list' %}">← All Lots</a>
+      <a class="button" href="{% url 'entry' %}?lot={{ lot.id }}">+ Check In Vehicle</a>
+    </div>
+  </div>
+
+  <!-- Interactive Real-Time Bay Map -->
+  <div class="bay-map-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+      <h2 style="font-size: 17px; margin: 0; color: var(--navy);">Live Parking Bay Visualizer ({{ bays.count }} Bays)</h2>
+      <div class="bay-legend">
+        <span class="legend-item"><span class="legend-dot dot-available"></span> Available ({{ lot.available_bays_count }})</span>
+        <span class="legend-item"><span class="legend-dot dot-occupied"></span> Occupied ({{ lot.occupied_bays_count }})</span>
+        <span class="legend-item"><span class="legend-dot dot-reserved"></span> Reserved ({{ lot.reserved_bays_count }})</span>
+        <span class="legend-item"><span class="legend-dot dot-maintenance"></span> Blocked / Maintenance ({{ lot.blocked_bays_count }})</span>
+      </div>
+    </div>
+
+    <div class="bay-grid">
+      {% for b in bays %}
+        <div class="bay-card {% if b.status == 'AVAILABLE' %}bay-available{% elif b.status == 'OCCUPIED' %}bay-occupied{% elif b.status == 'RESERVED' %}bay-reserved{% else %}bay-maintenance{% endif %}">
+          <div class="bay-card-header">
+            <span class="bay-num">{{ b.bay_number }}</span>
+            <span class="bay-type-badge">{{ b.get_bay_type_display }}</span>
+          </div>
+
+          <div class="bay-card-body">
+            <div>{{ b.floor }}</div>
+            <strong style="color: var(--navy);">{{ b.get_status_display }}</strong>
+            {% if b.notes %}<div style="color: #bf4b44; font-size: 10px;">{{ b.notes }}</div>{% endif %}
+          </div>
+
+          <div class="bay-actions">
+            {% if b.status != 'OCCUPIED' %}
+              <form method="post" action="{% url 'toggle_bay_maintenance' b.id %}">
+                {% csrf_token %}
+                {% if b.status == 'AVAILABLE' %}
+                  <input type="hidden" name="reason" value="Maintenance Inspection">
+                  <button type="submit" class="bay-toggle-btn" title="Block for maintenance">Block</button>
+                {% else %}
+                  <button type="submit" class="bay-toggle-btn" style="color: #20a879;" title="Release bay">Release</button>
+                {% endif %}
+              </form>
+            {% else %}
+              <span style="font-size: 10px; color: #bf4b44; font-weight: 700;">Parked</span>
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <div style="grid-column: 1 / -1; padding: 30px; text-align: center; color: var(--muted);">
+          No bays created for this facility yet. Use the batch generation form below to populate bays in seconds!
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Bay Management Forms: Batch Generation & Single Add -->
+  <div class="form-layout">
+    <div class="form-card">
+      <h3 style="font-size: 15px; margin: 0 0 12px;">Batch Generate Parking Bays</h3>
+      <p style="font-size: 12px; color: var(--muted); margin-bottom: 14px;">Quickly create a sequence of numbered bays with consistent floor and type attributes.</p>
+      <form method="post" action="{% url 'batch_generate_bays' lot.id %}">
+        {% csrf_token %}
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-field">
+            <label>Prefix (e.g. A, B, EV)</label>
+            {{ batch_form.prefix }}
+          </div>
+          <div class="form-field">
+            <label>Start Number</label>
+            {{ batch_form.start_num }}
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-field">
+            <label>Quantity to Create</label>
+            {{ batch_form.count }}
+          </div>
+          <div class="form-field">
+            <label>Bay Category</label>
+            {{ batch_form.bay_type }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Floor / Level</label>
+          {{ batch_form.floor }}
+        </div>
+
+        <button class="button" type="submit" style="margin-top: 10px;">Batch Generate Bays</button>
+      </form>
+    </div>
+
+    <div class="form-aside">
+      <div class="panel">
+        <h3 style="font-size: 15px; margin: 0 0 12px;">Active Tariffs for {{ lot.name }}</h3>
+        {% for t in tariffs %}
+          <div style="padding: 10px; border-radius: 8px; background: var(--canvas); margin-bottom: 8px; border: 1px solid var(--line);">
+            <div style="display: flex; justify-content: space-between;">
+              <strong>{{ t.get_vehicle_type_display }}</strong>
+              <span style="color: #20a879; font-weight: 700;">₹{{ t.hourly_rate }}/hr</span>
+            </div>
+            <div style="font-size: 11px; color: var(--muted); margin-top: 4px;">
+              Base: ₹{{ t.base_rate }} · Grace: {{ t.grace_period_minutes }}m · Max Daily: ₹{{ t.max_daily_cap }}
+            </div>
+          </div>
+        {% empty %}
+          <div class="empty-state" style="padding: 15px;">
+            <span style="font-size: 12px; color: var(--muted);">No specific tariff configured. Using default standard rates.</span>
+          </div>
+        {% endfor %}
+        <a class="button button-small button-outline" style="margin-top: 10px; width: 100%; text-align: center;" href="{% url 'tariffs_list' %}">+ Configure Rates</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

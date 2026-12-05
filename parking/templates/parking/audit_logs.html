@@ -1,0 +1,71 @@
+{% extends 'parking/base.html' %}
+{% block title %}Audit Logs · Parkwise{% endblock %}
+{% block topbar_label %}Security &amp; Audit Trail{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">COMPLIANCE &amp; SECURITY</p>
+      <h1>System Audit Trail</h1>
+      <p class="panel-description">Permanent immutable activity log of all reservations, vehicle entries, exits, bay modifications, payments, and citations.</p>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <form method="get" style="display: flex; gap: 10px; width: 100%; flex-wrap: wrap;">
+      <input type="text" name="q" value="{{ query }}" placeholder="Search action, entity, user, or description..." style="flex: 1; min-width: 200px;">
+      <select name="action">
+        <option value="">All Action Types</option>
+        {% for val, label in action_choices %}
+          <option value="{{ val }}" {% if action_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button class="button button-small" type="submit">Search Audit Logs</button>
+      {% if query or action_filter %}
+        <a class="button button-outline button-small" href="{% url 'audit_logs_list' %}">Reset</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Action</th>
+            <th>Entity</th>
+            <th>ID</th>
+            <th>Operator / User</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+            <tr>
+              <td><small style="color: var(--muted); font-family: monospace;">{{ log.timestamp|date:'Y-m-d H:i:s' }}</small></td>
+              <td>
+                <span class="badge {% if log.action in 'CREATE,ENTRY,PAYMENT' %}badge-green{% elif log.action == 'DELETE,VIOLATION' %}badge-red{% elif log.action == 'STATUS_CHANGE' %}badge-amber{% else %}badge-blue{% endif %}">
+                  {{ log.get_action_display }}
+                </span>
+              </td>
+              <td><strong>{{ log.entity_type }}</strong></td>
+              <td><code>{{ log.entity_id|default:"—" }}</code></td>
+              <td>{{ log.user.username|default:"System Engine" }}</td>
+              <td>{{ log.description }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <span class="empty-icon" aria-hidden="true">📜</span>
+                  <strong>No audit logs found</strong>
+                  <span>Audit records are logged automatically as system operations take place.</span>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

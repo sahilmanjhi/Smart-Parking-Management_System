@@ -1,0 +1,59 @@
+{% extends 'parking/base.html' %}
+{% block title %}{{ title }} · Parkwise{% endblock %}
+{% block topbar_label %}Registry / {{ title }}{% endblock %}
+{% block content %}
+  <div class="page-heading compact-heading">
+    <div>
+      <p class="eyebrow">VEHICLE & DRIVER REGISTRY</p>
+      <h1>{{ title }}</h1>
+      <p class="muted">{% if title == 'Register driver' %}Add a driver profile and capture consented face verification locally.{% else %}Add a vehicle and link it to a registered driver.{% endif %}</p>
+    </div>
+    <a class="button button-outline" href="{% url 'dashboard' %}"><span aria-hidden="true">←</span> Back to overview</a>
+  </div>
+
+  <div class="form-layout">
+    <section class="form-card">
+      <div class="form-card-heading">
+        <span class="form-card-icon{% if title == 'Register driver' %} icon-violet{% else %} icon-blue{% endif %}" aria-hidden="true">{% if title == 'Register driver' %}◎{% else %}▤{% endif %}</span>
+        <div><h2>{% if title == 'Register driver' %}Driver details{% else %}Vehicle details{% endif %}</h2><p>Fields marked with <span class="required-mark">*</span> are required.</p></div>
+      </div>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+          <div class="field-group{% if field.field.widget.input_type == 'checkbox' %} checkbox-field{% endif %}">
+            {% if field.field.widget.input_type == 'checkbox' %}
+              {{ field }}{{ field.label_tag }}
+            {% else %}
+              {{ field.label_tag }}{{ field }}
+            {% endif %}
+            {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        {% if title == 'Register driver' %}
+          {% include 'parking/camera_capture.html' %}
+          <div class="privacy-note"><span class="privacy-icon" aria-hidden="true">◆</span><p><strong>Privacy first</strong><br>The camera image is processed locally and is not saved. Enroll only with the driver's informed consent.</p></div>
+        {% endif %}
+        <div class="form-actions">
+          <button class="button button-primary" type="submit">{% if title == 'Register driver' %}Save driver profile{% else %}Save vehicle{% endif %}<span aria-hidden="true">→</span></button>
+          <a class="cancel-link" href="{% url 'dashboard' %}">Cancel</a>
+        </div>
+      </form>
+    </section>
+
+    <aside class="form-aside">
+      <div class="aside-card">
+        <span class="aside-card-icon" aria-hidden="true">{% if title == 'Register driver' %}◎{% else %}▤{% endif %}</span>
+        <h2>{% if title == 'Register driver' %}A secure start{% else %}Keep your registry tidy{% endif %}</h2>
+        <p>{% if title == 'Register driver' %}Driver records help operators verify a vehicle exit against the right profile.{% else %}Each vehicle must be linked to a driver before it can enter a parking session.{% endif %}</p>
+        <ul class="aside-checklist">
+          <li><span>✓</span> Information stays in your local database</li>
+          {% if title == 'Register driver' %}<li><span>✓</span> Face verification requires explicit consent</li>{% else %}<li><span>✓</span> Registration numbers are normalized automatically</li>{% endif %}
+          <li><span>✓</span> You can manage records from the admin console</li>
+        </ul>
+      </div>
+      <div class="aside-help"><span class="help-bulb" aria-hidden="true">i</span><p>Need to review existing records? Visit the <a href="/admin/">admin console</a>.</p></div>
+    </aside>
+  </div>
+{% endblock %}

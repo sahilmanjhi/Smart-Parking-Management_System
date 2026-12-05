@@ -1,0 +1,90 @@
+{% extends 'parking/base.html' %}
+{% block title %}Operational Reports &amp; Analytics · Parkwise{% endblock %}
+{% block topbar_label %}Reports &amp; Analytics{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ANALYTICS &amp; BUSINESS INTELLIGENCE</p>
+      <h1>Operational Reports</h1>
+      <p class="panel-description">Daily, weekly, and monthly performance reports across all parking facilities, revenue streams, and violations.</p>
+    </div>
+    <form method="post" action="{% url 'export_sessions' %}">
+      {% csrf_token %}
+      <button class="button" type="submit">↓ Export Complete Excel Report</button>
+    </form>
+  </div>
+
+  <section class="stats" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 24px;">
+    <article class="stat-card">
+      <div class="stat-top"><span class="stat-icon icon-blue">📅</span><span class="stat-trend">DAILY</span></div>
+      <span class="stat-label">Today's Revenue</span>
+      <strong>₹{{ today.revenue|floatformat:2 }}</strong>
+      <small>{{ today.sessions }} sessions · {{ today.violations }} violations</small>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top"><span class="stat-icon icon-violet">📊</span><span class="stat-trend">WEEKLY (7 DAYS)</span></div>
+      <span class="stat-label">Last 7 Days Revenue</span>
+      <strong>₹{{ week.revenue|floatformat:2 }}</strong>
+      <small>{{ week.sessions }} sessions · {{ week.violations }} violations</small>
+    </article>
+
+    <article class="stat-card stat-card-active">
+      <div class="stat-top"><span class="stat-icon icon-green">📈</span><span class="stat-trend">MONTHLY (30 DAYS)</span></div>
+      <span class="stat-label">Last 30 Days Revenue</span>
+      <strong>₹{{ month.revenue|floatformat:2 }}</strong>
+      <small>{{ month.sessions }} sessions · {{ month.violations }} violations</small>
+    </article>
+  </section>
+
+  <div class="panel">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">FACILITY BREAKDOWN</p>
+        <h2>Facility Performance &amp; Utilization</h2>
+        <p class="panel-description">Aggregate volume and revenue contribution by parking complex.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Facility Name</th>
+            <th>Location Code</th>
+            <th>Total Capacity</th>
+            <th>Current Occupancy</th>
+            <th>Total Sessions Recorded</th>
+            <th>Total Revenue Generated</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in lot_performance %}
+            <tr>
+              <td><strong>{{ item.lot.name }}</strong></td>
+              <td><span class="lot-card-code">{{ item.lot.code }}</span></td>
+              <td>{{ item.lot.bays.count }} Bays</td>
+              <td>
+                <span class="badge {% if item.occupancy > 80 %}badge-red{% elif item.occupancy > 50 %}badge-amber{% else %}badge-green{% endif %}">
+                  {{ item.occupancy }}%
+                </span>
+              </td>
+              <td>{{ item.sessions }} sessions</td>
+              <td><strong style="color: #20a879;">₹{{ item.revenue|floatformat:2 }}</strong></td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <span class="empty-icon" aria-hidden="true">🏢</span>
+                  <strong>No facilities found</strong>
+                  <span>Create parking lots to generate performance statistics.</span>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

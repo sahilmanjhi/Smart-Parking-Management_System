@@ -1,0 +1,113 @@
+{% extends 'parking/base.html' %}
+{% block title %}Violations &amp; Penalties · Parkwise{% endblock %}
+{% block topbar_label %}Violations &amp; Penalties{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ENFORCEMENT</p>
+      <h1>Parking Violations &amp; Penalties</h1>
+      <p class="panel-description">Track overstays, unauthorized parking, unpaid departures, and penalty settlements.</p>
+    </div>
+  </div>
+
+  <div class="form-layout">
+    <div class="form-card">
+      <h2 style="font-size: 16px; margin: 0 0 16px;">Issue a New Violation</h2>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="{{ form.vehicle.id_for_label }}">Target Vehicle *</label>
+          {{ form.vehicle }}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.lot.id_for_label }}">Parking Facility</label>
+          {{ form.lot }}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.bay.id_for_label }}">Parking Bay</label>
+          {{ form.bay }}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.violation_type.id_for_label }}">Violation Type *</label>
+          {{ form.violation_type }}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.fine_amount.id_for_label }}">Penalty Amount (₹) *</label>
+          {{ form.fine_amount }}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.description.id_for_label }}">Incident Description</label>
+          {{ form.description }}
+        </div>
+
+        <button class="button" type="submit" style="margin-top: 10px;">Issue Violation Citation</button>
+      </form>
+    </div>
+
+    <div class="form-aside">
+      <div class="panel">
+        <h3 style="font-size: 15px; margin: 0 0 14px;">Recent Violation Records</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Citation #</th>
+                <th>Vehicle</th>
+                <th>Type</th>
+                <th>Fine</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for v in violations %}
+                <tr>
+                  <td><strong>{{ v.violation_number }}</strong></td>
+                  <td><span class="plate">{{ v.vehicle.plate_number }}</span></td>
+                  <td>{{ v.get_violation_type_display }}</td>
+                  <td><strong style="color: #bf4b44;">₹{{ v.fine_amount }}</strong></td>
+                  <td>
+                    <span class="badge {% if v.status == 'PAID' %}badge-green{% elif v.status == 'WAIVED' %}badge-gray{% else %}badge-red{% endif %}">
+                      <span class="badge-dot"></span>{{ v.get_status_display }}
+                    </span>
+                  </td>
+                  <td>
+                    {% if v.status == 'ISSUED' %}
+                      <form method="post" action="{% url 'resolve_violation' v.id %}" style="display: inline-flex; gap: 4px;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="PAID">
+                        <button class="button button-small" type="submit" title="Mark as Paid">Collect</button>
+                      </form>
+                      <form method="post" action="{% url 'resolve_violation' v.id %}" style="display: inline-flex; gap: 4px;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="WAIVED">
+                        <button class="button button-small button-outline" type="submit" title="Waive penalty">Waive</button>
+                      </form>
+                    {% else %}
+                      <span class="table-secondary">Resolved</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="6">
+                    <div class="empty-state">
+                      <span class="empty-icon" aria-hidden="true">✓</span>
+                      <strong>No active violations</strong>
+                      <span>Zero open violations or parking infractions detected.</span>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

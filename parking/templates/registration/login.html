@@ -1,0 +1,45 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111d35">
+  <title>Sign in · Parkwise</title>
+  <link rel="stylesheet" href="{% static 'parking.css' %}?v=2">
+</head>
+<body class="login-page">
+  <a class="skip-link" href="#login-form">Skip to sign in</a>
+  <main class="login-layout">
+    <section class="login-brand-panel">
+      <a class="brand login-brand" href="/"><span class="brand-mark" aria-hidden="true">P</span><span class="brand-copy">Parkwise<small>SMART PARKING</small></span></a>
+      <div class="login-message">
+        <p class="eyebrow">PARKING OPERATIONS</p>
+        <h1>A clearer view of your parking lot.</h1>
+        <p>Manage arrivals, driver records, and active parking sessions from one calm, connected workspace.</p>
+      </div>
+      <div class="login-illustration" aria-hidden="true"><div class="login-orbit"></div><div class="login-car"><span></span></div><div class="login-p-mark">P</div></div>
+      <span class="login-panel-caption">LOCAL OPERATIONS · PRIVATE BY DESIGN</span>
+    </section>
+
+    <section class="login-form-panel">
+      <div class="login-form-wrap">
+        <span class="login-mobile-mark"><span class="brand-mark" aria-hidden="true">P</span> Parkwise</span>
+        <p class="eyebrow">OPERATOR ACCESS</p>
+        <h2>Welcome back</h2>
+        <p class="login-subtitle">Sign in to continue to your operations overview.</p>
+        {% if form.non_field_errors %}<div class="notice error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <form id="login-form" method="post" class="login-form">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+          {{ form.as_p }}
+          <button class="button button-primary login-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="login-security"><span aria-hidden="true">◆</span> New customer? <a href="{% url 'register' %}" style="color: #20a879; text-decoration: underline; margin-left: 4px;">Create Customer Account</a></p>
+        <p class="login-security"><span aria-hidden="true">◆</span> Your operator credentials are used only for this local application.</p>
+      </div>
+      <footer class="login-footer">Parkwise parking operations</footer>
+    </section>
+  </main>
+</body>
+</html>

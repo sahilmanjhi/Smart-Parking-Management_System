@@ -1,0 +1,84 @@
+{% extends 'parking/base.html' %}
+{% block title %}My Vehicles · Parkwise{% endblock %}
+{% block topbar_label %}My Vehicles{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">FLEET &amp; REGISTRY</p>
+      <h1>Registered Vehicles</h1>
+      <p class="panel-description">Manage authorized vehicles eligible for reservation and automatic barrier access.</p>
+    </div>
+  </div>
+
+  <div class="form-layout">
+    <div class="form-card">
+      <h2 style="font-size: 16px; margin: 0 0 16px;">Register a New Vehicle</h2>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="{{ form.plate_number.id_for_label }}">Registration Plate Number *</label>
+          {{ form.plate_number }}
+          <small class="field-hint">e.g. MH12AB1234 or DL01XY9999</small>
+          {% if form.plate_number.errors %}<div class="field-error">{{ form.plate_number.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.vehicle_type.id_for_label }}">Vehicle Category *</label>
+          {{ form.vehicle_type }}
+          {% if form.vehicle_type.errors %}<div class="field-error">{{ form.vehicle_type.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.make_model.id_for_label }}">Make &amp; Model</label>
+          {{ form.make_model }}
+          <small class="field-hint">e.g. Hyundai Creta, Honda City, Tata Nexon EV</small>
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.color.id_for_label }}">Vehicle Color</label>
+          {{ form.color }}
+        </div>
+
+        <button class="button" type="submit" style="margin-top: 14px;">Add Vehicle to Profile</button>
+      </form>
+    </div>
+
+    <div class="form-aside">
+      <div class="panel">
+        <h3 style="font-size: 15px; margin: 0 0 14px;">My Active Vehicles ({{ vehicles.count }})</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Registration</th>
+                <th>Type</th>
+                <th>Model / Color</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for v in vehicles %}
+                <tr>
+                  <td><span class="plate">{{ v.plate_number }}</span></td>
+                  <td><span class="badge badge-blue" style="font-size: 9px;">{{ v.get_vehicle_type_display }}</span></td>
+                  <td>{{ v.make_model|default:"—" }} {% if v.color %}({{ v.color }}){% endif %}</td>
+                  <td><span class="badge badge-green"><span class="badge-dot"></span>Authorized</span></td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="4">
+                    <div class="empty-state">
+                      <span class="empty-icon" aria-hidden="true">🚗</span>
+                      <strong>No vehicles registered yet</strong>
+                      <span>Add your first vehicle using the form to start making reservations.</span>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

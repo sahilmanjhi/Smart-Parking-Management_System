@@ -1,0 +1,190 @@
+{% extends 'parking/base.html' %}
+{% block title %}Customer Portal · Parkwise{% endblock %}
+{% block topbar_label %}Customer Portal{% endblock %}
+{% block content %}
+  <section class="customer-hero">
+    <div>
+      <p class="eyebrow" style="color: #6ee7b7;">SELF-SERVICE PARKING</p>
+      <h1>Welcome, {{ request.user.first_name|default:request.user.username }}!</h1>
+      <p>Reserve parking spaces in advance, track your active parking sessions with live duration, and manage your vehicle fleet effortlessly.</p>
+    </div>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+      <a class="button button-light" href="{% url 'customer_reserve' %}"><span aria-hidden="true">📅</span> Reserve a Bay</a>
+      <a class="button button-outline" style="color: #fff; border-color: rgba(255,255,255,0.4);" href="{% url 'customer_vehicles' %}"><span aria-hidden="true">🚗</span> My Vehicles ({{ vehicles.count }})</a>
+    </div>
+  </section>
+
+  <!-- Live Active Sessions (Parked Now) -->
+  <section class="panel" style="margin-bottom: 24px;">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow" style="color: #20a879;">LIVE STATUS</p>
+        <h2>Currently Parked Vehicles</h2>
+        <p class="panel-description">Track elapsed time, bay allocation, and estimated parking fees.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Vehicle</th>
+            <th>Location</th>
+            <th>Assigned Bay</th>
+            <th>Entry Time</th>
+            <th>Elapsed Time</th>
+            <th>Estimated Due</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in active_sessions_data %}
+            <tr>
+              <td>
+                <span class="plate">{{ item.session.vehicle.plate_number }}</span>
+                <span class="table-secondary">{{ item.session.vehicle.make_model|default:"Vehicle" }}</span>
+              </td>
+              <td>{{ item.session.lot.name|default:"Main Lot" }}</td>
+              <td>
+                <span class="badge badge-blue">
+                  <span class="badge-dot"></span>Bay {{ item.session.bay.bay_number|default:"Assigned" }}
+                </span>
+              </td>
+              <td>{{ item.session.entry_time|date:'M j · H:i' }}</td>
+              <td><strong>{{ item.duration_minutes }} minutes</strong></td>
+              <td><strong style="color: #111d35;">₹{{ item.estimated_charge }}</strong></td>
+              <td>
+                <a class="button button-small" href="{% url 'customer_pay_session' item.session.id %}">Pay &amp; Exit</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <span class="empty-icon" aria-hidden="true">🚗</span>
+                  <strong>No vehicles currently parked</strong>
+                  <span>When you enter one of our parking facilities, your live session will appear here.</span>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Upcoming Reservations -->
+  <section class="dashboard-grid">
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">BOOKINGS</p>
+          <h2>My Reservations</h2>
+          <p class="panel-description">Confirmed and active parking bay bookings.</p>
+        </div>
+        <a class="text-link" href="{% url 'customer_reserve' %}">+ New reservation <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking Code</th>
+              <th>Vehicle</th>
+              <th>Lot / Bay</th>
+              <th>Time Window</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for res in upcoming_reservations %}
+              <tr>
+                <td><strong>{{ res.reservation_code }}</strong></td>
+                <td><span class="plate">{{ res.vehicle.plate_number }}</span></td>
+                <td>{{ res.lot.code }} · Bay {{ res.bay.bay_number }}</td>
+                <td>
+                  <small>{{ res.start_time|date:'M j, H:i' }} – {{ res.end_time|date:'H:i' }}</small>
+                </td>
+                <td>
+                  <span class="badge {% if res.status == 'CONFIRMED' %}badge-green{% elif res.status == 'ACTIVE' %}badge-blue{% else %}badge-gray{% endif %}">
+                    <span class="badge-dot"></span>{{ res.get_status_display }}
+                  </span>
+                </td>
+                <td>
+                  {% if res.status == 'CONFIRMED' %}
+                    <form method="post" action="{% url 'customer_cancel_reservation' res.id %}" onsubmit="return confirm('Cancel this reservation?');">
+                      {% csrf_token %}
+                      <button type="submit" class="button button-outline button-small" style="color: #bf4b44; border-color: #bf4b44;">Cancel</button>
+                    </form>
+                  {% else %}
+                    <span class="table-secondary">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="6">
+                  <div class="empty-state">
+                    <span class="empty-icon" aria-hidden="true">📅</span>
+                    <strong>No upcoming reservations</strong>
+                    <span>Book a guaranteed parking spot before heading out.</span>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <!-- Available Lots & Recent Receipts -->
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">PAYMENTS &amp; RECEIPTS</p>
+          <h2>Recent Receipts</h2>
+          <p class="panel-description">Download invoices and tax receipts.</p>
+        </div>
+      </div>
+
+      <div class="incident-list">
+        {% for p in recent_payments %}
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 10px; background: var(--canvas); margin-bottom: 8px;">
+            <div>
+              <strong style="font-size: 13px; color: var(--navy);">Receipt #{{ p.receipt_number }}</strong>
+              <div style="font-size: 11px; color: var(--muted);">{{ p.paid_at|date:'M j, Y · H:i' }} · {{ p.get_payment_method_display }}</div>
+            </div>
+            <div style="text-align: right;">
+              <strong style="color: #20a879; font-size: 14px;">₹{{ p.amount }}</strong>
+              <div>
+                <a href="{% url 'view_receipt' p.id %}" class="text-link" style="font-size: 11px;">View Receipt →</a>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">💳</span>
+            <strong>No payment history yet</strong>
+            <span>Completed parking payments and receipts will be stored here permanently.</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line);">
+        <h3 style="font-size: 13px; font-weight: 750; margin: 0 0 10px;">Facility Real-Time Availability</h3>
+        {% for lot in lots %}
+          <div style="margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+              <strong>{{ lot.name }}</strong>
+              <span>{{ lot.available_bays_count }} / {{ lot.bays.count }} Bays Available</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill {% if lot.occupancy_rate > 80 %}fill-high{% endif %}" style="width: {{ lot.occupancy_rate }}%;"></div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+{% endblock %}

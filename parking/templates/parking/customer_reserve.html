@@ -1,0 +1,86 @@
+{% extends 'parking/base.html' %}
+{% block title %}Reserve a Parking Bay · Parkwise{% endblock %}
+{% block topbar_label %}Reserve Bay{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">GUARANTEED SPOT</p>
+      <h1>Reserve a Parking Bay</h1>
+      <p class="panel-description">Select your destination facility, vehicle, and arrival timeframe. Overlapping conflicts are automatically prevented.</p>
+    </div>
+  </div>
+
+  <div class="form-layout">
+    <div class="form-card">
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="notice error" style="margin-bottom: 16px;">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-field">
+          <label for="{{ form.lot.id_for_label }}">Select Parking Facility *</label>
+          {{ form.lot }}
+          {% if form.lot.errors %}<div class="field-error">{{ form.lot.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.vehicle.id_for_label }}">Select Vehicle *</label>
+          {{ form.vehicle }}
+          <small class="field-hint">Need to add a car? <a href="{% url 'customer_vehicles' %}" class="text-link">Register vehicle here</a></small>
+          {% if form.vehicle.errors %}<div class="field-error">{{ form.vehicle.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.bay_type.id_for_label }}">Preferred Bay Category *</label>
+          {{ form.bay_type }}
+          <small class="field-hint">Options: Standard, EV Charging, Handicapped, Compact, VIP</small>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="form-field">
+            <label for="{{ form.start_time.id_for_label }}">Arrival Date &amp; Time *</label>
+            {{ form.start_time }}
+            {% if form.start_time.errors %}<div class="field-error">{{ form.start_time.errors }}</div>{% endif %}
+          </div>
+          <div class="form-field">
+            <label for="{{ form.end_time.id_for_label }}">Departure Date &amp; Time *</label>
+            {{ form.end_time }}
+            {% if form.end_time.errors %}<div class="field-error">{{ form.end_time.errors }}</div>{% endif %}
+          </div>
+        </div>
+
+        <button class="button" type="submit" style="margin-top: 18px; width: 100%;">Confirm &amp; Reserve Parking Bay</button>
+      </form>
+    </div>
+
+    <div class="form-aside">
+      <div class="panel">
+        <h3 style="font-size: 15px; margin: 0 0 14px;">Facility Operating Hours &amp; Rates</h3>
+        {% for lot in lots %}
+          <div style="padding: 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; background: var(--canvas);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong>{{ lot.name }}</strong>
+              <span class="lot-card-code">{{ lot.code }}</span>
+            </div>
+            <div style="font-size: 11px; color: var(--muted); margin: 4px 0 8px;">
+              {% if lot.is_24_7 %}Open 24 hours / 7 days{% else %}{{ lot.open_time }} to {{ lot.close_time }}{% endif %}
+            </div>
+            <div style="font-size: 12px; color: var(--navy); font-weight: 600;">
+              Available Capacity: <span style="color: #20a879;">{{ lot.available_bays_count }}</span> / {{ lot.bays.count }} Bays
+            </div>
+          </div>
+        {% endfor %}
+
+        <div style="padding: 14px; border-radius: 10px; background: #eaf1ff; border: 1px solid #bfdbfe; font-size: 12px; color: #1e3a8a;">
+          <strong>Reservation Policy:</strong>
+          <ul style="margin: 6px 0 0; padding-left: 18px; line-height: 1.5;">
+            <li>No double allocation: your chosen bay is exclusively reserved.</li>
+            <li>Free cancellation up until 15 minutes before arrival time.</li>
+            <li>Overstay past reserved window is billed at applicable hourly penalty rates.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

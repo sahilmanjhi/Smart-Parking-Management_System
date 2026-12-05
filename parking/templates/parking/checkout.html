@@ -1,0 +1,60 @@
+{% extends 'parking/base.html' %}
+{% block title %}Checkout &amp; Payment · Parkwise{% endblock %}
+{% block topbar_label %}Payment Settlement{% endblock %}
+{% block content %}
+  <div class="checkout-card">
+    <div style="text-align: center; margin-bottom: 22px;">
+      <span class="badge badge-blue" style="font-size: 11px; padding: 4px 10px;">SESSION SETTLEMENT</span>
+      <h1 style="font-size: 24px; margin: 8px 0 4px; color: var(--navy);">Settle Parking Charges</h1>
+      <p style="color: var(--muted); font-size: 13px; margin: 0;">Vehicle {{ session.vehicle.plate_number }} · Bay {{ session.bay.bay_number|default:"Standard" }}</p>
+    </div>
+
+    <div class="checkout-summary">
+      <div class="receipt-row">
+        <span style="color: var(--muted);">Facility Location:</span>
+        <strong>{{ session.lot.name|default:"Main Lot" }}</strong>
+      </div>
+      <div class="receipt-row">
+        <span style="color: var(--muted);">Vehicle Registration:</span>
+        <span class="plate">{{ session.vehicle.plate_number }}</span>
+      </div>
+      <div class="receipt-row">
+        <span style="color: var(--muted);">Entry Timestamp:</span>
+        <span>{{ session.entry_time|date:'M j, Y · H:i:s' }}</span>
+      </div>
+      <div class="receipt-row">
+        <span style="color: var(--muted);">Exit Timestamp:</span>
+        <span>{% if session.exit_time %}{{ session.exit_time|date:'M j, Y · H:i:s' }}{% else %}Current (Exit Processing){% endif %}</span>
+      </div>
+      <div class="receipt-row">
+        <span style="color: var(--muted);">Calculated Duration:</span>
+        <span>{{ session.total_duration_minutes }} minutes</span>
+      </div>
+      <div class="receipt-row receipt-total">
+        <span>Total Amount Due:</span>
+        <span style="color: #20a879;">₹{{ session.total_charge }}</span>
+      </div>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <h3 style="font-size: 14px; margin: 0 0 12px; color: var(--navy);">Select Payment Method</h3>
+      <div class="form-field">
+        <label for="{{ form.payment_method.id_for_label }}">Payment Channel *</label>
+        {{ form.payment_method }}
+      </div>
+
+      <div class="form-field">
+        <label for="{{ form.payment_reference.id_for_label }}">Payment / UPI Reference ID</label>
+        {{ form.payment_reference }}
+        <small class="field-hint">e.g. UPI-REF-987654 or Bank Reference</small>
+      </div>
+
+      <div style="margin-top: 22px;">
+        <button class="button" type="submit" style="width: 100%; min-height: 44px; font-size: 15px;">
+          Pay ₹{{ session.total_charge }} &amp; Generate Official Receipt
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

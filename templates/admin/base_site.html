@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Parkwise Admin{% endblock %}
+
+{% block dark-mode-vars %}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin.css' %}?v=2">
+{% endblock %}
+
+{% block branding %}
+  <h1 id="site-name">
+    <a class="admin-brand" href="{% url 'admin:index' %}">
+      <span class="admin-brand-mark" aria-hidden="true">P</span>
+      <span class="admin-brand-copy">Parkwise<small>OPERATIONS CONSOLE</small></span>
+    </a>
+  </h1>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content_title %}{% endblock %}
+
+{% block content %}
+  <div class="admin-console">
+    <section class="admin-welcome">
+      <p class="admin-eyebrow">PARKING OPERATIONS</p>
+      <h1>Operations console</h1>
+      <p>Manage parking activity, incidents, and the records that keep your lot moving.</p>
+    </section>
+
+    <section class="admin-shortcuts" aria-label="Frequently used records">
+      <a href="{% url 'admin:parking_parkingsession_changelist' %}"><span class="shortcut-icon shortcut-green" aria-hidden="true">↗</span><span><strong>Parking sessions</strong><small>Review arrivals and exits</small></span><span class="shortcut-arrow" aria-hidden="true">→</span></a>
+      <a href="{% url 'admin:parking_incident_changelist' %}"><span class="shortcut-icon shortcut-amber" aria-hidden="true">!</span><span><strong>Incidents</strong><small>Review unresolved alerts</small></span><span class="shortcut-arrow" aria-hidden="true">→</span></a>
+      <a href="{% url 'admin:parking_vehicle_changelist' %}"><span class="shortcut-icon shortcut-blue" aria-hidden="true">▤</span><span><strong>Vehicles</strong><small>Manage the vehicle registry</small></span><span class="shortcut-arrow" aria-hidden="true">→</span></a>
+      <a href="{% url 'admin:parking_driver_changelist' %}"><span class="shortcut-icon shortcut-violet" aria-hidden="true">◎</span><span><strong>Drivers</strong><small>Manage driver profiles</small></span><span class="shortcut-arrow" aria-hidden="true">→</span></a>
+    </section>
+
+    {% if app_list %}
+      <section class="admin-models">
+        <div class="admin-section-heading">
+          <div><p class="admin-eyebrow">DATA MANAGEMENT</p><h2>All records</h2></div>
+          <span>{{ app_list|length }} app{{ app_list|length|pluralize }}</span>
+        </div>
+        <div class="admin-app-grid">
+          {% for app in app_list %}
+            <article class="admin-app-card">
+              <h3>{{ app.name }}</h3>
+              <ul>
+                {% for model in app.models %}
+                  <li>
+                    <div class="admin-model-name">
+                      {% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}<span>{{ model.name }}</span>{% endif %}
+                    </div>
+                    <div class="admin-model-actions">
+                      {% if model.add_url %}<a href="{{ model.add_url }}">Add</a>{% endif %}
+                      {% if model.admin_url %}<a href="{{ model.admin_url }}">View records</a>{% endif %}
+                    </div>
+                  </li>
+                {% endfor %}
+              </ul>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% else %}
+      <p class="admin-empty">You do not have permission to view or edit any records.</p>
+    {% endif %}
+  </div>
+{% endblock %}
